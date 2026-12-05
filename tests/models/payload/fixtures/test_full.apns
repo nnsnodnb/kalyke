@@ -1,0 +1,35 @@
+{
+  "Simulator Target Bundle": "com.example.App",
+  "aps": {
+    "alert": {
+      "title": "Sample title",
+      "subtitle": "Sample subtitle",
+      "body": "This is a sample notification that covers all fields.",
+      "launch-image": "LaunchImage",
+      "title-loc-key": "SAMPLE_TITLE_KEY",
+      "title-loc-args": ["Argument 1"],
+      "action-loc-key": "SAMPLE_ACTION_KEY",
+      "loc-key": "SAMPLE_BODY_KEY",
+      "loc-args": ["Argument 1", "Argument 2"]
+    },
+    "badge": 3,
+    "sound": {
+      "critical": 1,
+      "name": "default",
+      "volume": 0.8
+    },
+    "thread-id": "sample-thread-1",
+    "category": "SAMPLE_CATEGORY",
+    "content-available": 1,
+    "mutable-content": 1,
+    "target-content-id": "sample-content-id",
+    "interruption-level": "time-sensitive",
+    "relevance-score": 0.75,
+    "filter-criteria": "sample-focus-filter"
+  },
+  "customKey": "customValue",
+  "customObject": {
+    "id": 123,
+    "enabled": true
+  }
+}

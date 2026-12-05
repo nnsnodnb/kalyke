@@ -29,6 +29,7 @@ classifiers = [
 ]
 dependencies = [
     "httpx2[http2]>=2.13.1",
+    "pydantic>=2,<3",
     "pyjwt[crypto]>=2.13.0,<2.16.0",
 ]
 dynamic = ["version"]
