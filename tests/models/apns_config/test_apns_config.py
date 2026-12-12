@@ -30,7 +30,7 @@ def test_value_error():
     with pytest.raises(ValueError) as e:
         _ = ApnsConfig(topic="com.example.App", identifier="invalid-uuid4-format-identifier")
 
-    assert str(e.value) == "invalid-uuid4-format-identifier is invalid format."
+    assert "invalid-uuid4-format-identifier is invalid format." in str(e.value)
 
 
 def test_make_headers_ignore_available_params():

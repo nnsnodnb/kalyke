@@ -1,31 +1,27 @@
-from dataclasses import dataclass, field
+from pydantic import Field
+
+from .base_model import BaseModel
 
 
-@dataclass(frozen=True)
-class PayloadAlert:
-    title: str | None = field(default=None)
-    subtitle: str | None = field(default=None)
-    body: str | None = field(default=None)
-    launch_image: str | None = field(default=None)
-    title_loc_key: str | None = field(default=None)
-    title_loc_args: list[str] | None = field(default=None)
-    subtitle_loc_key: str | None = field(default=None)
-    subtitle_loc_args: list[str] | None = field(default=None)
-    loc_key: str | None = field(default=None)
-    loc_args: list[str] | None = field(default=None)
-
-    def dict(self) -> dict[str, str | list[str]]:
-        alert: dict[str, str | list[str] | None] = {
-            "title": self.title,
-            "subtitle": self.subtitle,
-            "body": self.body,
-            "launch-image": self.launch_image,
-            "title-loc-key": self.title_loc_key,
-            "title-loc-args": self.title_loc_args,
-            "subtitle-loc-key": self.subtitle_loc_key,
-            "subtitle-loc-args": self.subtitle_loc_args,
-            "loc-key": self.loc_key,
-            "loc-args": self.loc_args,
-        }
-        attached_alert: dict[str, str | list[str]] = {k: v for k, v in alert.items() if v is not None}
-        return attached_alert
+class PayloadAlert(BaseModel):
+    title: str | None = None
+    subtitle: str | None = None
+    body: str | None = None
+    launch_image: str | None = Field(default=None, validation_alias="launch-image", serialization_alias="launch-image")
+    title_loc_key: str | None = Field(
+        default=None, validation_alias="title-loc-key", serialization_alias="title-loc-key"
+    )
+    title_loc_args: list[str] | None = Field(
+        default=None, validation_alias="title-loc-args", serialization_alias="title-loc-args"
+    )
+    subtitle_loc_key: str | None = Field(
+        default=None, validation_alias="subtitle-loc-key", serialization_alias="subtitle-loc-key"
+    )
+    subtitle_loc_args: list[str] | None = Field(
+        default=None, validation_alias="subtitle-loc-args", serialization_alias="subtitle-loc-args"
+    )
+    action_loc_key: str | None = Field(
+        default=None, validation_alias="action-loc-key", serialization_alias="action-loc-key"
+    )
+    loc_key: str | None = Field(default=None, validation_alias="loc-key", serialization_alias="loc-key")
+    loc_args: list[str] | None = Field(default=None, validation_alias="loc-args", serialization_alias="loc-args")

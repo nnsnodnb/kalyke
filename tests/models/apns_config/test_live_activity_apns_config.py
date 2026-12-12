@@ -29,7 +29,7 @@ def test_value_error_topic():
     with pytest.raises(ValueError) as e:
         _ = LiveActivityApnsConfig(topic="com.example.App")
 
-    assert str(e.value) == "topic must end with .push-type.liveactivity, but com.example.App."
+    assert "topic must end with .push-type.liveactivity, but com.example.App." in str(e.value)
 
 
 def test_value_error_priority():
@@ -39,7 +39,7 @@ def test_value_error_priority():
             priority=ApnsPriority.POWER_CONSIDERATIONS_OVER_ALL_OTHER_FACTORS,
         )
 
-    assert str(e.value) == "priority must be BASED_ON_POWER or IMMEDIATELY."
+    assert "priority must be BASED_ON_POWER or IMMEDIATELY." in str(e.value)
 
 
 def test_value_error_identifier():
@@ -49,7 +49,7 @@ def test_value_error_identifier():
             identifier="invalid-uuid4-format-identifier",
         )
 
-    assert str(e.value) == "invalid-uuid4-format-identifier is invalid format."
+    assert "invalid-uuid4-format-identifier is invalid format." in str(e.value)
 
 
 def test_make_headers_ignore_available_params():
