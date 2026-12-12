@@ -1,23 +1,25 @@
 import time
 import uuid
-from dataclasses import dataclass, field
+from typing import Any, Literal
 
 import httpx2
+from pydantic import BaseModel, ConfigDict, Field
 
 from .apns_priority import ApnsPriority
 from .apns_push_type import ApnsPushType
 
 
-@dataclass(frozen=True)
-class ApnsConfig:
-    topic: str
-    push_type: ApnsPushType = field(default=ApnsPushType.ALERT)
-    identifier: str | None = field(default=None)
-    priority: ApnsPriority = field(default=ApnsPriority.IMMEDIATELY)
-    expiration: int = field(default_factory=lambda: int(time.time()) + 2592000)
-    collapse_id: str | None = field(default=None)
+class ApnsConfig(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
-    def __post_init__(self):
+    topic: str
+    push_type: ApnsPushType = ApnsPushType.ALERT
+    identifier: str | None = None
+    priority: ApnsPriority = ApnsPriority.IMMEDIATELY
+    expiration: int = Field(default_factory=lambda: int(time.time()) + 2592000)
+    collapse_id: str | None = None
+
+    def model_post_init(self, __context: Any) -> None:
         if self.identifier:
             try:
                 _ = uuid.UUID(hex=self.identifier, version=4)
@@ -38,23 +40,21 @@ class ApnsConfig:
         return attached_headers
 
 
-@dataclass(frozen=True)
-class LiveActivityApnsConfig(ApnsConfig):  # type: ignore[override]
-    push_type: ApnsPushType = field(default=ApnsPushType.LIVEACTIVITY, init=False)
+class LiveActivityApnsConfig(ApnsConfig):
+    push_type: Literal[ApnsPushType.LIVEACTIVITY] = ApnsPushType.LIVEACTIVITY
 
-    def __post_init__(self):
+    def model_post_init(self, __context: Any) -> None:
         if not self.topic.endswith(".push-type.liveactivity"):
             raise ValueError(f"topic must end with .push-type.liveactivity, but {self.topic}.")
         if self.priority == ApnsPriority.POWER_CONSIDERATIONS_OVER_ALL_OTHER_FACTORS:
             raise ValueError("priority must be BASED_ON_POWER or IMMEDIATELY.")
-        super().__post_init__()
+        super().model_post_init(__context)
 
 
-@dataclass(frozen=True)
-class VoIPApnsConfig(ApnsConfig):  # type: ignore[override]
-    push_type: ApnsPushType = field(default=ApnsPushType.VOIP, init=False)
+class VoIPApnsConfig(ApnsConfig):
+    push_type: Literal[ApnsPushType.VOIP] = ApnsPushType.VOIP
 
-    def __post_init__(self):
+    def model_post_init(self, __context: Any) -> None:
         if not self.topic.endswith(".voip"):
             raise ValueError(f"topic must end with .voip, but {self.topic}.")
-        super().__post_init__()
+        super().model_post_init(__context)

@@ -19,11 +19,13 @@ def test_live_activity_payload_event_is_start_value_error(attributes_type, attri
         _ = LiveActivityPayload(
             alert="this is alert",
             event=LiveActivityEvent.START,
+            attributes_type=attributes_type,
+            attributes=attributes,
         )
 
     assert (
-        str(e.value)
-        == "attributes_type and attributes must be specified when event is start.\nPlease see documentation: https://developer.apple.com/documentation/usernotifications/setting_up_a_remote_notification_server/generating_a_remote_notification"  # noqa: E501
+        "attributes_type and attributes must be specified when event is start.\nPlease see documentation: https://developer.apple.com/documentation/usernotifications/setting_up_a_remote_notification_server/generating_a_remote_notification"  # noqa: E501
+        in str(e.value)
     )
 
 
@@ -81,7 +83,7 @@ def test_dict_without_live_activity_payload_alert():
         category="stub_category",
         content_available=True,
         mutable_content=True,
-        target_content_identifier="stub_target_content_identifier",
+        target_content_id="stub_target_content_id",
         interruption_level=InterruptionLevel.PASSIVE,
         relevance_score=0.4,
         filter_criteria="stub_filter_criteria",
@@ -100,7 +102,7 @@ def test_dict_without_live_activity_payload_alert():
     assert aps["category"] == "stub_category"
     assert aps["content-available"] == 1
     assert aps["mutable-content"] == 1
-    assert aps["target-content-identifier"] == "stub_target_content_identifier"
+    assert aps["target-content-id"] == "stub_target_content_id"
     assert aps["interruption-level"] == "passive"
     assert aps["relevance-score"] == 0.4
     assert aps["filter-criteria"] == "stub_filter_criteria"
@@ -149,3 +151,27 @@ def test_dict_with_stale_date_and_dismissal_date():
     aps = data["aps"]
     assert aps["stale-date"] == int(stale_date.timestamp())
     assert aps["dismissal-date"] == int(dismissal_date.timestamp())
+
+
+def test_live_activity_apns_aliases_and_start_attributes(tmp_path):
+    path = tmp_path / "live.apns"
+    path.write_text(
+        '{"Simulator Target Bundle":"com.example.App.push-type.liveactivity",'
+        '"aps":{"timestamp":1700000000,"event":"start","content-state":{"score":1},'
+        '"attributes-type":"Game","attributes":{"id":2},"stale-date":1700000100},'
+        '"custom-key":"value"}'
+    )
+    topic, payload = LiveActivityPayload.build_from_apns_file(path)
+    assert topic == "com.example.App.push-type.liveactivity"
+    assert isinstance(payload, LiveActivityPayload)
+    assert payload.dict() == {
+        "aps": {
+            "timestamp": 1700000000,
+            "event": "start",
+            "content-state": {"score": 1},
+            "attributes-type": "Game",
+            "attributes": {"id": 2},
+            "stale-date": 1700000100,
+        },
+        "custom-key": "value",
+    }

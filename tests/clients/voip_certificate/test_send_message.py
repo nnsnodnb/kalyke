@@ -71,4 +71,4 @@ async def test_invalid_topic(auth_key_filepath):
             apns_config=VoIPApnsConfig(topic="com.example.App"),
         )
 
-    assert str(e.value) == "topic must end with .voip, but com.example.App."
+    assert "topic must end with .voip, but com.example.App." in str(e.value)

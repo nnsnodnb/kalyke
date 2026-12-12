@@ -54,6 +54,24 @@ asyncio.run(
 )
 ```
 
+Payload models use Pydantic v2. They accept Python field names as well as explicitly defined APNs aliases:
+
+```python
+payload = Payload.model_validate(
+    {
+        "thread-id": "updates",
+        "content-available": 1,
+        "alert": {"loc-key": "NEW_MESSAGE"},
+    }
+)
+```
+
+`Payload.build_from_apns_file("notification.apns")` returns the simulator topic and payload, including any
+top-level custom data. `payload.dict()` produces the APNs request body, while Pydantic's `model_dump()` returns
+the model fields rather than the APNs request body. Invalid fields and values raise Pydantic validation errors;
+existing domain-specific exceptions are still raised for relevance scores and critical sound volumes.
+Models and clients must be constructed with keyword arguments; positional dataclass arguments are not supported.
+
 ### LiveActivity
 
 > [!NOTE]
