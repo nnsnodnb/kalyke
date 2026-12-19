@@ -56,6 +56,11 @@ def test_model_dump_without_payload_alert():
     assert data["stub_key"] == "stub_value"
 
 
+def test_validate_relevance_score_returns_when_unset():
+    assert Payload(relevance_score=None)._validate_relevance_score() is None
+    assert Payload(relevance_score=0)._validate_relevance_score() is None
+
+
 def test_model_dump_relevance_score_out_of_range_exception():
     with pytest.raises(expected_exception=exceptions.RelevanceScoreOutOfRangeException) as e:
         _ = Payload(relevance_score=1.1)
@@ -91,6 +96,35 @@ def test_build_from_apns_file(as_path: bool):
     expected = json.loads(path.read_text())
     del expected["Simulator Target Bundle"]
     assert actual_payload.model_dump() == expected
+
+
+def test_build_from_apns_file_with_bytes():
+    path = Path(__file__).parent / "fixtures" / "test_full.apns"
+    apns_bytes = path.read_bytes()
+
+    with pytest.raises(ValueError) as e:
+        Payload.build_from_apns_file(apns_file=apns_bytes)
+
+    assert str(e.value) == "Type of 'apns_file' must be specified by str or Path."
+
+
+def test_build_from_apns_file_not_found():
+    path = Path(__file__).parent / "fixtures" / "not_found.apns"
+
+    with pytest.raises(FileNotFoundError) as e:
+        Payload.build_from_apns_file(apns_file=path)
+
+    assert str(e.value) == f"{path} is not found."
+
+
+def test_build_from_apns_missing_simulator_target_bundle(tmp_path):
+    path = tmp_path / "empty.apns"
+    path.write_text('{"aps": {}}')
+
+    with pytest.raises(ValueError) as e:
+        Payload.build_from_apns_file(apns_file=path)
+
+    assert str(e.value) == "Simulator Target Bundle is not found in the APNS file."
 
 
 def test_payload_accepts_explicit_aliases_and_nested_values():
