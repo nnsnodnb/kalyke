@@ -75,6 +75,7 @@ def test_model_dump_without_all():
 @pytest.mark.parametrize("as_path", [True, False])
 def test_build_from_apns_file(as_path: bool):
     path = Path(__file__).parent / "fixtures" / "test_full.apns"
+    apns_file: Path | str
     if as_path:
         apns_file = path
     else:
@@ -83,6 +84,7 @@ def test_build_from_apns_file(as_path: bool):
     actual_topic, actual_payload = Payload.build_from_apns_file(apns_file=apns_file)
 
     assert actual_topic == "com.example.App"
+    assert actual_payload is not None
     assert isinstance(actual_payload.alert, PayloadAlert)
     assert isinstance(actual_payload.sound, CriticalSound)
     assert actual_payload.interruption_level == InterruptionLevel.TIME_SENSITIVE.value
