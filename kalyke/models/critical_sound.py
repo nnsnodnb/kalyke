@@ -1,26 +1,20 @@
-from dataclasses import dataclass, field
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict
 
 from ..exceptions import VolumeOutOfRangeException
+from ..types import IntBool
 
 
-@dataclass(frozen=True)
-class CriticalSound:
-    critical: bool
+class CriticalSound(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    critical: IntBool
     volume: float
-    name: str | None = field(default=None)
+    name: str | None = None
 
-    def __post_init__(self):
+    def model_post_init(self, context: Any, /) -> None:
         if 0.0 <= self.volume <= 1.0:
             pass
         else:
             raise VolumeOutOfRangeException(volume=self.volume)
-
-    def dict(self) -> dict[str, int | str | float]:
-        sound: dict[str, int | str | float] = {
-            "critical": int(self.critical),
-            "volume": self.volume,
-        }
-        if self.name:
-            sound["name"] = self.name
-
-        return sound

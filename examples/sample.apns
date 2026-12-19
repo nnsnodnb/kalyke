@@ -1,0 +1,12 @@
+{
+  "Simulator Target Bundle": "com.example.App",
+  "aps": {
+    "alert": {
+      "title": "Sample push notification",
+      "subtitle": "Subtitle",
+      "body": "This is a sample push notification for testing purposes."
+    },
+    "badge": 1,
+    "sound": "default"
+  }
+}
