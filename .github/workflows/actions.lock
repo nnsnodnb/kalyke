@@ -8,7 +8,7 @@ workflows:
         - 'actions/setup-python@v7.1.0'
         - 'astral-sh/ruff-action@v4.1.0'
         - 'astral-sh/setup-uv@v10.4.2'
-        - 'reviewdog/action-actionlint@v1.85.2'
+        - 'reviewdog/action-actionlint@v1.85.3'
         - 'tsuyoshicho/action-mypy@v5.1.3'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
@@ -89,9 +89,9 @@ dependencies:
         repo_id: 178055147
         uses:
             - 'actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405'
-    'reviewdog/action-actionlint@v1.85.2':
-        ref: 'v1.85.2'
-        commit: 'sha1-baca625080939c679f32b67cc19d618524b0adc2'
+    'reviewdog/action-actionlint@v1.85.3':
+        ref: 'v1.85.3'
+        commit: 'sha1-d45c560fb3782db3d1dfa463ee1922f9ece3efa5'
         owner_id: 48765237
         repo_id: 385059686
     'softprops/action-gh-release@v3.0.6':
